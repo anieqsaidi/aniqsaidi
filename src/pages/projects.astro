@@ -1,4 +1,6 @@
 ---
+import NightTitle from '../components/NightTitle.astro';
+
 import Layout from '../layouts/Layout.astro';
 import Frame from '../components/Frame.astro';
 import AnimatedText from '../components/AnimatedText.astro';
@@ -32,17 +34,14 @@ const tags = (items: typeof projects[number]['technologies']) => items.map((item
 ---
 
 <Layout title="PROJECTS" description="Selected healthcare, web, and enterprise engineering projects by Aniq Saidi.">
-  <div class="projects-page" id="projects-page" data-projects={JSON.stringify(publicProjectPage)}>
-    <Frame title="PROJECTS // CASE FILES">
-      <header class="projects-intro">
-        <!-- <div>
-          <h2><AnimatedText text="Real work, real projects, minus the secrets." word="projects" effect="scan" delay={-1.8} /></h2>
-        </div> -->
-        <p>&gt; A collection of things I've built, problems I've solved, ideas I've turned into reality, and headaches I've collected along the way.</p>
-      </header>
+  <NightTitle path="projects" command="ls" heading="Case files" description="A selection of my work from mobile commerce to public healthcare." />
 
+  <div class="projects-page" id="projects-page" data-pending aria-busy="true" data-projects={JSON.stringify(publicProjectPage)}>
+    <Frame title="PROJECTS // CASE FILES">
       <ContentSort scope="projects" />
 
+      <div class="case-browser">
+      <nav class="case-list" aria-label="Filter projects"></nav>
       <div class="project-grid" id="project-grid" aria-live="polite" data-sort-scope="projects" data-sort-container>
         {projects.map((project, index) => (
           <article class="project-card" id={`project-${project.slug}`} data-project-card={project.slug} data-sort-item data-sort-date={project.period} data-sort-title={project.title}>
@@ -79,11 +78,13 @@ const tags = (items: typeof projects[number]['technologies']) => items.map((item
           </article>
         ))}
       </div>
+      </div>
     </Frame>
   </div>
 </Layout>
 
 <script>
   import { initializeProjectExplorer } from '../scripts/projectExplorer';
-  initializeProjectExplorer().catch((error) => console.error('Project explorer failed to initialize.', error));
+  import { syncContent } from '../scripts/contentSync';
+  void syncContent(document.getElementById('projects-page')!, initializeProjectExplorer);
 </script>

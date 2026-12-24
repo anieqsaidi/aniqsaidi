@@ -1,4 +1,5 @@
 ---
+import NightTitle from '../components/NightTitle.astro';
 import Layout from '../layouts/Layout.astro';
 import Frame from '../components/Frame.astro';
 import AnimatedText from '../components/AnimatedText.astro';
@@ -25,8 +26,11 @@ const toolkitEffects = [
 ---
 
 <Layout title="EXPERIENCE" description="Professional experience and technical toolkit of Aniq Saidi.">
-  <Frame title="WORK EXPERIENCE">
-    <ContentSort scope="experience" />
+  <section class="after-hours">
+    <NightTitle path="experience" heading="Experience" command="cat career.log" />
+
+    <nav class="stations" aria-label="Career stations"></nav>
+
     <div class="timeline" data-cms-collection="experience.jobs" data-sort-scope="experience" data-sort-container>
       {experience.map((job, jobIndex) => (
         <article class="timeline-item" data-sort-item data-sort-date={job.start} data-sort-title={job.role}>
@@ -71,9 +75,12 @@ const toolkitEffects = [
       ))}
     </div>
 
-  </Frame>
+    <button type="button" class="next-stop" hidden></button>
+    <button type="button" class="all-roles" hidden>Show all roles</button>
+    <ContentSort scope="experience" />
+  </section>
 
-  <Frame title="TOOLKIT">
+  <details class="toolkit"><summary>Technical toolkit</summary>
     <dl class="records skill-records" data-cms-collection="experience.toolkit">
       {skillGroups.map(([group, skills], index) => (
         <>
@@ -90,6 +97,86 @@ const toolkitEffects = [
         </>
       ))}
     </dl>
-  </Frame>
+  </details>
 
 </Layout>
+
+<script>
+  const line = document.querySelector<HTMLElement>('.stations')!;
+  const jobs = document.querySelector<HTMLElement>('[data-cms-collection="experience.jobs"]')!;
+  const toggle = document.querySelector<HTMLButtonElement>('.all-roles')!;
+  const sort = document.querySelector<HTMLElement>('.after-hours .content-sort')!;
+  let selected: string | null = null;
+  let showAll = false;
+
+  function renderStations() {
+    const records = [...jobs.querySelectorAll<HTMLElement>('.timeline-item')];
+    records.sort((a,b) => (a.dataset.sortDate || '').localeCompare(b.dataset.sortDate || ''));
+    const groups = new Map<string, HTMLElement[]>();
+    records.forEach((record,index) => {
+      const company = record.querySelector('.timeline-head p')?.textContent?.trim() || 'Other';
+      record.id = 'stop-' + index;
+      if (!groups.has(company)) groups.set(company, []);
+      groups.get(company)!.push(record);
+      const stack = record.querySelector('.skill-line span:last-child');
+      if (stack) stack.textContent = stack.textContent?.replaceAll(' // ', ', ') || '';
+    });
+    if (!selected || !groups.has(selected)) {
+      selected = records.at(0)?.querySelector('.timeline-head p')?.textContent?.trim() || null;
+    }
+    function update() {
+      const stop = [...groups.keys()].indexOf(selected ?? '');
+      line.style.setProperty('--stop', ((stop + 0.5) * 100 / Math.max(groups.size, 1)) + '%');
+      line.classList.toggle('all-stops', showAll || stop < 0);
+      groups.forEach((items, company) => {
+        items.forEach(item => item.hidden = !showAll && selected !== company);
+      });
+      line.querySelectorAll('button').forEach(button => {
+        button.setAttribute('aria-pressed', String(!showAll && selected === button.dataset.company));
+      });
+      const next = document.querySelector<HTMLButtonElement>('.next-stop')!;
+      next.hidden = showAll || groups.size < 2;
+      const target = line.querySelectorAll('button')[(stop + 1) % groups.size];
+      if (target) {
+        const name = target.firstChild?.textContent;
+        next.textContent = stop === groups.size - 1 ? 'Ride again →' : 'Next stop / ' + name + ' →';
+        next.onclick = () => {
+          target.click();
+          target.focus({preventScroll:true});
+          line.scrollIntoView({block:'center'});
+        };
+      }
+      jobs.classList.toggle('single-role', !showAll && groups.get(selected ?? '')?.length === 1);
+      toggle.hidden = groups.size < 2;
+      toggle.textContent = showAll ? 'Return to selected employer' : 'Show all roles';
+      sort.hidden = !showAll;
+    }
+    line.replaceChildren(...Array.from(groups, ([company, items]) => {
+      const station = document.createElement('button');
+      station.type = 'button';
+      station.dataset.company = company;
+      station.dataset.sfx = '';
+      station.textContent = company.startsWith('Rakan KKM') ? 'Rakan KKM' : company.split(' ')[0];
+      const date = document.createElement('small');
+      date.textContent = items[0].querySelector('time')?.dateTime.slice(0,4) || '';
+      station.append(date);
+      station.setAttribute('aria-label', [company, date.textContent].join(', '));
+      station.setAttribute('aria-controls', items.map(item => item.id).join(' '));
+      station.onclick = () => {
+        selected = company;
+        showAll = false;
+        update();
+      };
+      return station;
+    }));
+    toggle.onclick = () => {
+      showAll = !showAll;
+      update();
+      if (showAll) sort.querySelector('select')?.focus();
+      else line.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
+    };
+    update();
+  }
+  renderStations();
+  new MutationObserver(renderStations).observe(jobs, {childList:true});
+</script>

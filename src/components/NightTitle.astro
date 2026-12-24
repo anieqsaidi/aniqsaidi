@@ -1,0 +1,29 @@
+---
+import { scene } from '../scripts/pixelArt.js';
+const { path, command, heading, description } = Astro.props;
+const sections = {
+  about: 'Personal file', projects: 'Software directory', experience: 'Career line',
+  certifications: 'Credential library', awards: 'Trophy shelf', leadership: 'Campus record',
+  archives: 'Press clippings', blog: 'Field notes', resume: 'Curriculum vitae'
+};
+const key = path === 'certs' ? 'certifications' : path;
+const label = sections[key as keyof typeof sections];
+const banner = label && !command.startsWith('open ') && !(key === 'blog' && command.startsWith('cat '));
+const art = ['blog','resume'].includes(key) ? 'archives' : key;
+---
+{banner ? (
+  <div class="pixel-banner">
+    <Fragment set:html={scene(art)} />
+    <div>
+      <a href="/">aniq@system ~/{key} %</a>
+      {heading ? <h1>{key === 'blog' ? heading : key}</h1> : <strong>{key}</strong>}
+      <span>{label}</span>
+    </div>
+  </div>
+) : (
+  <>
+    <p class="command">aniq@system <span>~/{path}</span> % {command}</p>
+    {heading && <h1>{heading}</h1>}
+    {description && <p class="night-description">{description}</p>}
+  </>
+)}

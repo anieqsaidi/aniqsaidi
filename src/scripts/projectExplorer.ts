@@ -1,5 +1,5 @@
+import { sprite } from './pixelArt.js';
 import { type CmsPages, type ProjectRecord } from '../data/cmsSchema';
-import { firebaseConfigured, getFirebasePublicServices } from '../lib/firebase';
 import { indexFirst } from '../data/recordOrder';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') => {
@@ -13,41 +13,18 @@ export async function initializeProjectExplorer() {
   const grid = document.querySelector<HTMLElement>('#project-grid');
   if (!root || !grid) return;
   const fallback = JSON.parse(root.dataset.projects ?? '{}') as CmsPages['projects'];
+  // The full CMS project document is admin-only. Visitors use the public aliases built by Astro.
   let projects = active(fallback.data.projects);
   const isDraftPreview = new URLSearchParams(location.search).get('cms-preview') === 'draft';
   if (isDraftPreview) {
     try {
       const payload = JSON.parse(sessionStorage.getItem('aniq-cms-public-preview') ?? '{}') as { projects?: CmsPages['projects'] };
-      if (payload.projects) projects = active(payload.projects.data.projects);
-    } catch (error) {
-      console.warn('Project preview content could not be loaded.', error);
-    }
-  } else if (firebaseConfigured) {
-    try {
-      const [services, firestore] = await Promise.all([getFirebasePublicServices(), import('firebase/firestore/lite')]);
-      if (services) {
-        const snapshot = await firestore.getDoc(firestore.doc(services.db, 'cmsPublished', 'projects'));
-        const published = snapshot.data() as CmsPages['projects'] | undefined;
-        if (snapshot.exists() && Array.isArray(published?.data?.projects)) {
-          const publishedProjects = active(published.data.projects);
-          if (!publishedProjects.length) {
-            console.warn('Published project content is empty; retaining the built-in project catalogue.');
-          } else {
-            const publicIdentity = new Map(fallback.data.projects.map((project) => [project.id, project]));
-            projects = publishedProjects.map((project, index) => {
-              const safe = publicIdentity.get(project.id);
-              return {
-                ...project,
-                slug: safe?.slug ?? `confidential-project-${index + 1}`,
-                title: safe?.title ?? 'Confidential Engineering Project',
-                organisation: '',
-              };
-            });
-          }
-        }
+      if (payload.projects) {
+        const preview = active(payload.projects.data.projects);
+        if (preview.length) projects = preview;
       }
     } catch (error) {
-      console.warn('Latest published project content could not be loaded.', error);
+      console.warn('Project preview content could not be loaded.', error);
     }
   }
 
@@ -60,28 +37,29 @@ export async function initializeProjectExplorer() {
       card.dataset.sortItem = ''; card.dataset.sortDate = project.period; card.dataset.sortTitle = project.title;
       const head = el('header');
       const state = el('span', 'project-card-state');
-      state.append(el('time', '', project.period), el('strong', '', project.projectStatus));
+      state.append(el('strong', '', project.projectStatus));
       const position = el('span', '', String(index + 1).padStart(2, '0')); position.dataset.sortPosition = '';
-      const identity = el('span'); identity.append(position, ` // ${project.category}`);
+      const identity = el('span'); identity.append(position, ' / ', project.period);
+      head.insertAdjacentHTML('afterbegin', sprite('app', index));
       head.append(identity, state);
+      const label = project.title + ' ' + project.category;
+      card.dataset.group = /patient|health|hospital|human resource/i.test(label) ? 'Healthcare'
+        : /academic|naturel|aduan/i.test(label) ? 'University' : 'Enterprise';
       const copy = el('div', 'project-card-copy'); copy.append(el('h2', '', project.title), el('p', '', project.shortDescription));
-      const details = el('dl'); details.append(meta('ROLE', project.role), meta('STACK', labels(project.technologies)), meta('PLATFORM', labels(project.platforms)));
       const panelId = `project-case-${project.slug}`;
       const open = el('button', 'project-open', '> OPEN CASE FILE');
       open.type = 'button'; open.dataset.projectOpen = project.slug; open.setAttribute('aria-controls', panelId); open.setAttribute('aria-expanded', 'false');
       const panel = el('section', 'project-case');
       panel.id = panelId; panel.dataset.projectCase = project.slug; panel.setAttribute('aria-live', 'polite'); panel.hidden = true;
-      copy.append(details, open); card.append(head, copy, panel); grid.append(card);
+      copy.append(open); card.append(head, copy, panel); grid.append(card);
     });
   };
 
   const renderCase = (project: ProjectRecord, caseContent: HTMLElement) => {
     caseContent.replaceChildren();
-    const head = el('header', 'project-case-head');
-    head.append(el('h2', '', project.title), el('p', '', project.shortDescription));
     const details = el('dl', 'project-case-meta');
     details.append(meta('TYPE', project.category), meta('ROLE', project.role), meta('PERIOD', project.period), meta('STATUS', project.projectStatus), meta('PLATFORMS', labels(project.platforms)), meta('STACK', labels(project.technologies)));
-    caseContent.append(head, details);
+    caseContent.append(details);
     if (project.referenceUrl) {
       const reference = el('a', 'project-reference', `${project.referenceLabel || 'VIEW PUBLIC REFERENCE'} ↗`);
       reference.href = project.referenceUrl; reference.target = '_blank'; reference.rel = 'noopener noreferrer';
@@ -145,5 +123,22 @@ export async function initializeProjectExplorer() {
     showCase(slug);
   });
 
-  const requested = new URLSearchParams(location.search).get('project'); if (requested) showCase(requested, false);
+  const requested = new URLSearchParams(location.search).get('project');
+  const list = root.querySelector<HTMLElement>('.case-list')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('[data-project-card]')];
+  const groups = new Set(cards.map(card => card.dataset.group));
+  for (const name of ['All', 'Healthcare', 'Enterprise', 'University']) {
+    if (name !== 'All' && !groups.has(name)) continue;
+    const button = el('button', '', name);
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(name === 'All'));
+    button.onclick = () => {
+      closeCases();
+      history.replaceState(null, '', isDraftPreview ? '/projects/?cms-preview=draft' : '/projects/');
+      list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      cards.forEach(card => card.hidden = name !== 'All' && card.dataset.group !== name);
+    };
+    list.append(button);
+  }
+  if (requested) showCase(requested, false);
 }

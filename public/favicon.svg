@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="8" fill="#241c13"/>
-  <rect x="4" y="4" width="56" height="56" rx="5" fill="none" stroke="#ffb454" stroke-width="3"/>
-  <text x="32" y="42" font-family="monospace" font-size="28" font-weight="bold" fill="#ffb454" text-anchor="middle">&gt;_</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+  <title>Aniq Saidi — Last Train</title>
+  <path fill="#100f20" d="M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z"/>
+  <path fill="#f47688" d="M2 2h2v1H2z"/>
+  <path fill="#ffbe89" d="M5 2h2v1H5z"/>
+  <path fill="#83fcd1" d="M8 2h2v1H8z"/>
+  <path fill="#fff3da" fill-rule="evenodd" d="M2 5h5v1h1v6H2v-1H1V8h1V7h4V6H2zM3 9v1h3V9z"/>
+  <path fill="#83fcd1" d="M9 5h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1H9v-2h1V9h1V8h-1V7H9zM10 12h5v2h-5z"/>
 </svg>

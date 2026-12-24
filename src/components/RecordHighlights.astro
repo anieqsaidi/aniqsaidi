@@ -17,6 +17,8 @@ const { page, records } = Astro.props;
 const visibleCount = records.filter((record) => record.featured).slice(0, 3).length;
 ---
 
+<details class="featured-records">
+<summary>View highlights</summary>
 <section class="record-highlights" data-cms-highlights={page} aria-labelledby={`${page}-highlights-title`}>
   <header class="record-highlights__head">
     <div>
@@ -52,6 +54,7 @@ const visibleCount = records.filter((record) => record.featured).slice(0, 3).len
     ))}
   </div>
 </section>
+</details>
 
 <div class="record-ledger-heading" aria-hidden="true">
   <span>FULL RECORD // {String(records.length).padStart(2, '0')}</span>

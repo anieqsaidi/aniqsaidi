@@ -1,8 +1,10 @@
 ---
+import Favicon from '../components/Favicon.astro';
 import '../styles/terminal.css';
 import TerminalHeader from '../components/TerminalHeader.astro';
 import TerminalFooter from '../components/TerminalFooter.astro';
-import PrimaryNav from '../components/PrimaryNav.astro';
+import '../styles/after-hours.css';
+import '../styles/last-train.css';
 import HackGate from '../components/HackGate.astro';
 import GoogleAnalytics from '../components/GoogleAnalytics.astro';
 import {
@@ -19,6 +21,7 @@ interface Props {
 
 const { title, description = SITE_DESCRIPTION, robots } = Astro.props;
 const pageTitle = title ? `${title} // ${SITE_TITLE}` : SITE_TITLE;
+const hasSharedContent = ['about', 'experience', 'certifications', 'awards', 'leadership', 'archives'].includes(Astro.url.pathname.split('/')[1]);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
 ---
@@ -27,10 +30,11 @@ const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
+    <link rel="preload" href="/fonts/WebPlus_IBM_VGA_8x16.woff" as="font" type="font/woff" crossorigin="anonymous" />
     <GoogleAnalytics />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="width=device-width, initial-scale=1"
     />
     <meta name="description" id="site-meta-description" content={description} />
     {robots && <meta name="robots" content={robots} />}
@@ -47,12 +51,11 @@ const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
     <meta name="twitter:description" id="site-twitter-description" content={description} />
     <meta name="twitter:image" id="site-twitter-image" content={socialImageUrl} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/png" sizes="1254x1254" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
+    <Favicon />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -92,75 +95,22 @@ const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
         }).catch(() => {});
       }
     </script>
-    <!-- Apply the saved theme before first paint so it does not flash. -->
+    <!-- Apply the CRT preference before first paint so it does not flash. -->
     <script is:inline>
       document.documentElement.dataset.js = 'true';
-      const preferenceKey = 'aniqsaidi.theme';
-      const savedPreference = localStorage.getItem(preferenceKey);
-      const saved = localStorage.getItem('theme');
-      const theme = savedPreference === 'dark' || savedPreference === 'light'
-        ? savedPreference
-        : saved === 'dark' || saved === 'light'
-          ? saved
-          : saved === 'amber' ? 'light'
-            : 'dark';
-      document.documentElement.dataset.theme = theme;
-      localStorage.setItem(preferenceKey, theme);
-
+      document.documentElement.dataset.scanlines = localStorage.getItem('aniqsaidi.crt') ?? 'on';
     </script>
   </head>
-  <body>
+  <body data-section={Astro.url.pathname.split("/")[1] || "home"}>
     <a class="skip-link" href="#main-content">SKIP TO CONTENT</a>
-    <!-- Friendly terminal welcome: once per session, followed by a brisk automatic countdown. -->
-    <div class="crt-boot" id="crt-boot" role="status" aria-label="Welcome to Aniq Saidi's website">
-      <div class="crt-boot__screen">
-        <img class="crt-boot__logo" src="/favicon.png" alt="" width="1254" height="1254" />
-        <p class="crt-boot__eyebrow">PERSONAL SITE // ONLINE</p>
-        <h1 class="crt-boot__title">Welcome.</h1>
-        <p class="crt-boot__intro">I’m {SITE_TITLE}. Thanks for stopping by.</p>
-        <div class="crt-boot__checks" aria-hidden="true">
-          <span><i>✓</i> Profile ready</span>
-          <span><i>✓</i> Work selected</span>
-          <span><i>✓</i> Stories loaded</span>
-        </div>
-        <div class="crt-boot__progress" aria-hidden="true"><span></span></div>
-        <div class="crt-boot__skip" aria-live="polite">
-          Entering site in <span class="crt-boot__count" id="crt-boot-count">3</span>
-        </div>
-      </div>
-    </div>
-    <script is:inline>
-      // Skip the screen entirely rather than flashing it and hiding it.
-      (function () {
-        var boot = document.getElementById('crt-boot');
-        if (!boot) return;
-        var mq = window.matchMedia;
-        var reduce = mq && mq('(prefers-reduced-motion: reduce)').matches;
-        if (reduce || sessionStorage.getItem('booted-v6')) {
-          boot.classList.add('crt-boot--off');
-        } else {
-          document.body.classList.add('boot-active');
-        }
-      })();
-    </script>
-
     {PRIVATE_MODE && <HackGate />}
 
     <div class="crt">
       <div class="container">
         <TerminalHeader />
-        <main id="main-content" class="site-content-loading" tabindex="-1" aria-busy="true">
+        <main id="main-content" tabindex="-1" data-pending={hasSharedContent || undefined} aria-busy={hasSharedContent ? "true" : undefined}>
           <slot />
         </main>
-        <div class="mobile-nav-dock">
-          <PrimaryNav placement="mobile" />
-          <button class="scroll-control scroll-down" id="scroll-down" type="button" aria-label="Scroll down" title="More content below" data-enabled="false" hidden>
-            <span aria-hidden="true">↓</span>
-          </button>
-          <button class="scroll-control back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>
-            <span aria-hidden="true">↑</span>
-          </button>
-        </div>
         <TerminalFooter />
       </div>
     </div>
@@ -169,62 +119,24 @@ const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
       import { sfx, bindSfx } from '../scripts/sfx';
       import { loadSiteContent } from '../scripts/siteContent';
 
-      const revealSiteContent = () => {
-        const main = document.getElementById('main-content');
-        main?.classList.remove('site-content-loading');
-        main?.removeAttribute('aria-busy');
-      };
-      const contentSyncStarted = performance.now();
-      const minimumSyncDisplay = 650;
-      const revealAfterMinimum = () => window.setTimeout(
-        revealSiteContent,
-        Math.max(0, minimumSyncDisplay - (performance.now() - contentSyncStarted)),
-      );
-      const contentSyncDeadline = window.setTimeout(revealSiteContent, 6000);
-      loadSiteContent().finally(() => {
-        window.clearTimeout(contentSyncDeadline);
-        revealAfterMinimum();
-      });
+      import { syncContent } from '../scripts/contentSync';
+      void syncContent(document.getElementById('main-content')!, loadSiteContent);
 
-      const scrollPane = document.getElementById('main-content');
-      const backToTop = document.getElementById('back-to-top') as HTMLButtonElement | null;
-      const scrollDown = document.getElementById('scroll-down') as HTMLButtonElement | null;
-
-      if (scrollPane && backToTop && scrollDown) {
-        const scrollDownEnabled = scrollDown.dataset.enabled === 'true';
-        const updateScrollControls = () => {
-          backToTop.hidden = scrollPane.scrollTop < 180;
-          const remaining = scrollPane.scrollHeight - scrollPane.clientHeight - scrollPane.scrollTop;
-          scrollDown.hidden = !scrollDownEnabled
-            || scrollPane.scrollHeight <= scrollPane.clientHeight + 8
-            || remaining < 24;
+      for (const menu of document.querySelectorAll<HTMLDetailsElement>('#directory, #terminal-settings')) {
+        const dismissOutside = (event: Event) => {
+          if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
         };
-
-        scrollPane.addEventListener('scroll', updateScrollControls, { passive: true });
-        backToTop.addEventListener('click', () => {
-          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          scrollPane.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-          scrollPane.focus({ preventScroll: true });
+        document.addEventListener('click', dismissOutside);
+        document.addEventListener('focusin', dismissOutside);
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && menu.open) {
+            menu.open = false;
+            menu.querySelector('summary')?.focus();
+          }
         });
-        scrollDown.addEventListener('click', () => {
-          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          scrollPane.scrollBy({
-            top: Math.max(180, scrollPane.clientHeight * 0.72),
-            behavior: reduceMotion ? 'auto' : 'smooth',
-          });
-          scrollPane.focus({ preventScroll: true });
-        });
-
-        const contentObserver = new MutationObserver(updateScrollControls);
-        contentObserver.observe(scrollPane, { childList: true, subtree: true });
-        window.addEventListener('resize', updateScrollControls);
-        window.requestAnimationFrame(updateScrollControls);
       }
 
-      // Every interactive link and button uses the terminal sound system.
-      bindSfx(document, 'a, button');
-
-      // Keep the footer sound control in sync with the audio engine.
+      bindSfx(document, 'a, button, summary');
       const soundBtns = document.querySelectorAll<HTMLButtonElement>(
         '[data-action="sound"]',
       );
@@ -245,84 +157,6 @@ const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
           if (sfx.enabled) sfx.select(); // Confirm switching on, audibly.
         }),
       );
-
-      (function () {
-        const boot = document.getElementById('crt-boot');
-        if (!boot || boot.classList.contains('crt-boot--off')) return;
-        const countdown = document.getElementById('crt-boot-count');
-        let count = 3;
-        let finished = false;
-
-        const finishBoot = () => {
-          if (finished) return;
-          finished = true;
-          sessionStorage.setItem('booted-v6', '1');
-          boot.classList.add('crt-boot--done');
-          setTimeout(() => {
-            boot.remove();
-            document.body.classList.remove('boot-active');
-            document.querySelector('.crt')?.classList.add('crt--boot-reveal');
-          }, 440);
-        };
-
-        const tick = () => {
-          if (!countdown) return finishBoot();
-          countdown.textContent = String(count);
-          countdown.classList.remove('is-ticking');
-          void countdown.offsetWidth;
-          countdown.classList.add('is-ticking');
-
-          if (count === 1) {
-            setTimeout(finishBoot, 650);
-            return;
-          }
-
-          count -= 1;
-          setTimeout(tick, 650);
-        };
-
-        // Let the welcome settle, then begin a brisk 3–2–1.
-        setTimeout(tick, 1450);
-      })();
-
-      function toggleTheme() {
-        const el = document.documentElement;
-        const themes = ['dark', 'light'];
-        const currentTheme = el.dataset.theme ?? 'dark';
-        const next = themes[(themes.indexOf(currentTheme) + 1) % themes.length];
-        el.dataset.theme = next;
-        localStorage.setItem('aniqsaidi.theme', next);
-        // Keep older cached pages from rejecting the new appearance values.
-        localStorage.setItem('theme', next === 'light' ? 'amber' : 'black');
-        drawTheme();
-        sfx.power(); // The screen "relights", so the phosphor hums.
-      }
-
-      function drawTheme() {
-        const theme = document.documentElement.dataset.theme ?? 'dark';
-        const names: Record<string, string> = {
-          dark: 'dark',
-          light: 'light',
-        };
-        const nextNames: Record<string, string> = {
-          dark: 'light',
-          light: 'dark',
-        };
-        document.querySelectorAll<HTMLButtonElement>('[data-action="theme"]').forEach((btn) => {
-          const label = btn.querySelector<HTMLElement>('[data-theme-label]');
-          if (label) label.textContent = names[theme].toUpperCase();
-          btn.setAttribute(
-            'aria-label',
-            `Theme: ${names[theme]}. Activate for ${nextNames[theme]}.`,
-          );
-          btn.title = `Current theme: ${names[theme]}`;
-        });
-      }
-      drawTheme();
-
-      document
-        .querySelectorAll('[data-action="theme"]')
-        .forEach((btn) => btn.addEventListener('click', toggleTheme));
 
       window.addEventListener('keydown', (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -362,10 +196,6 @@ const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
           case 'r':
           case 'к':
             location.href = '/archives/';
-            break;
-          case 't':
-          case 'е':
-            toggleTheme();
             break;
         }
       });

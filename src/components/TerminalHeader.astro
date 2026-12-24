@@ -1,39 +1,33 @@
 ---
-import { SITE_VERSION, SITE_BUILD_ID } from '../consts';
-import PrimaryNav from './PrimaryNav.astro';
+import { publicPages } from '../data/publicNavigation';
+const active = (url:string) => Astro.url.pathname === url || (url !== '/' && Astro.url.pathname.startsWith(url)) ? 'page' : undefined;
+const primaryLinks = [publicPages[0], publicPages[1], publicPages[3], publicPages[2]];
+const additionalLinks = publicPages.slice(4);
 ---
-
-<header class="t-header">
-  <a class="logo" href="/" aria-label="Home">
-    <img class="logo-mark" src="/favicon.png" alt="" width="1254" height="1254" />
-  </a>
-  <div class="h-info">
-    <div class="h-line h-line-top">
-      <span class="header-command" aria-label="aniq at system, home, impossible is a bug">
-        <span class="header-command-user">aniq@system</span>
-        <span class="header-command-path">~/home</span>
-        <span aria-hidden="true">%</span>
-        <span class="header-command-word" id="header-command-word" aria-hidden="true">who_am_i</span>
-      </span>
-      <span class="header-temporal">
-        <time class="header-clock" id="header-clock" aria-label="Current time in Malaysia">
-          <span id="clock-hour">--</span><span class="clock-separator" aria-hidden="true">:</span><span id="clock-minute">--</span> MYT
-        </time>
-        <span class="header-mobile-date" aria-label="Current date in Malaysia">// -- --- --</span>
-      </span>
-    </div>
-    <div class="h-line h-line-bottom">
-      <span class="header-version">VER {SITE_VERSION}</span>
-      <span class="header-build">BUILD {SITE_BUILD_ID}</span>
-      <span class="header-date">
-        <span id="birthday-emoji" role="img" aria-label="Birthday" hidden>🎉 </span>
-        <span class="header-date-full">--</span><span class="header-date-short">-- --- --</span>
-      </span>
-    </div>
-    <PrimaryNav placement="header" />
-  </div>
+<header class="night-header">
+  <a class="monogram" href="/" aria-label="Aniq Saidi home">a<span>&gt;_</span></a>
+  <nav aria-label="Primary navigation">
+    {primaryLinks.map(([name,url]) => <a href={url} aria-current={active(url)}>{name}</a>)}
+    {additionalLinks.map(([name,url]) => <a class="desktop-nav-link" href={url} aria-current={active(url)}>{name}</a>)}
+    <details id="directory">
+      <summary><span class="menu-label">Menu ▾</span></summary>
+      <div class="directory-panel">
+        <div class="night-row">
+          <span class="menu-label">~/ directory</span>
+        </div>
+        <div class="directory-grid">
+          {publicPages.map(([name,url],i) => <a href={url} aria-current={active(url)}><small>{String(i+1).padStart(2,'0')}</small> {name}</a>)}
+        </div>
+        <div class="night-row">
+          <a href="/sitemap/">Site map →</a>
+          <span><span id="birthday-emoji" hidden>🎉</span><span class="header-date-short"></span>
+          <time id="header-clock"><span id="clock-hour"></span>:<span id="clock-minute"></span> MYT</time></span>
+        </div>
+      </div>
+    </details>
+  </nav>
+  <time class="local-time" aria-label="Kuala Lumpur time"></time>
 </header>
-
 <script is:inline>
   (function () {
     var birthdayEmoji = document.getElementById('birthday-emoji');
@@ -58,6 +52,10 @@ import PrimaryNav from './PrimaryNav.astro';
     });
 
     function updateClock() {
+      const visibleClock = document.querySelector('.local-time');
+      if (visibleClock) visibleClock.textContent = new Date().toLocaleTimeString('en-GB', {
+        timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit'
+      }) + ' MYT';
       window.clearTimeout(clockTimer);
       if (!clock || !clockHour || !clockMinute) return;
 
@@ -98,24 +96,5 @@ import PrimaryNav from './PrimaryNav.astro';
       if (!document.hidden) updateClock();
     });
 
-    var commandWord = document.getElementById('header-command-word');
-    var reduceMotion = window.matchMedia
-      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (commandWord && !reduceMotion) {
-      var commandText = 'who_am_i';
-      var commandIndex = 0;
-      commandWord.textContent = '';
-
-      function typeCommand() {
-        if (commandIndex < commandText.length) {
-          commandIndex += 1;
-          commandWord.textContent = commandText.slice(0, commandIndex);
-          window.setTimeout(typeCommand, 105);
-        }
-      }
-
-      window.setTimeout(typeCommand, 480);
-    }
   })();
 </script>

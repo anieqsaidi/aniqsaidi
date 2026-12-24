@@ -1,4 +1,5 @@
 ---
+import NightTitle from '../../components/NightTitle.astro';
 import Layout from '../../layouts/Layout.astro';
 import Frame from '../../components/Frame.astro';
 ---
@@ -8,6 +9,7 @@ import Frame from '../../components/Frame.astro';
   description="Instructions for completing a private CV request."
   robots="noindex, nofollow, noarchive"
 >
+  <NightTitle path="resume" command="status --request" heading="" description="" />
   <Frame title="REQUEST RECEIVED">
     <section class="request-success" aria-labelledby="request-success-title">
       <div class="request-success__signal" aria-hidden="true">
@@ -16,7 +18,7 @@ import Frame from '../../components/Frame.astro';
 
       <div class="request-success__copy">
         <p class="prompt">&gt; REQUEST ACCEPTED // EMAIL CONFIRMATION REQUIRED</p>
-        <h1 id="request-success-title">CHECK YOUR INBOX</h1>
+        <h1 id="request-success-title">Check your inbox</h1>
         <p class="request-success__lead">
           We sent a verification link if your request was accepted. Open the email and select 
           <strong> Confirm CV request</strong> to continue.

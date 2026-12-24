@@ -1,0 +1,26 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NightTitle from '../../components/NightTitle.astro';
+import { fieldNotes } from '../../data/fieldNotes';
+---
+<Layout title="Field notes" description="Notes on software, design and the making of this portfolio.">
+  <NightTitle path="blog" command="ls notes/" heading="Field notes" description="Thoughts on software, work and the occasional late-night experiment." />
+  <div class="note-tabs">
+    {['All', ...new Set(fieldNotes.map(note => note.category))].map(category =>
+      <button type="button" aria-pressed={String(category==='All')}>{category}</button>)}
+  </div>
+  {fieldNotes.map((note,i) => <a class="note-link" href={`/blog/${note.slug}/`} data-category={note.category}>
+    <small>{String(i+1).padStart(2,'0')} / {note.category}</small>
+    <h2>{note.title} ↗</h2>
+    <p>{note.summary}</p>
+  </a>)}
+</Layout>
+<script>
+  const tabs = document.querySelectorAll('.note-tabs button');
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    tabs.forEach(button => button.setAttribute('aria-pressed',String(tab === button)));
+    document.querySelectorAll<HTMLElement>('.note-link').forEach(link => {
+      link.hidden = tab.textContent !== 'All' && tab.textContent !== link.dataset.category;
+    });
+  }));
+</script>

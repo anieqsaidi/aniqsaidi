@@ -1,10 +1,16 @@
 ---
+import NightTitle from '../components/NightTitle.astro';
+import CareerLine from '../components/CareerLine.astro';
 import Layout from '../layouts/Layout.astro';
 import Frame from '../components/Frame.astro';
 import { SITE_VENDOR, SITE_SYSTEM } from '../consts';
 ---
 
 <Layout title="ERROR 404">
+  <NightTitle path="unknown" command="cd missing" heading="404" description="This station does not exist." />
+  <CareerLine interactive />
+  <a class="night-primary" href="/">Back to the first station →</a>
+  <details><summary>Try the terminal game</summary>
   <Frame title={SITE_SYSTEM}>
     <div class="hack" id="hack" data-hack>
       <!-- Static fallback for no-JS; the script replaces it with the game. -->
@@ -30,7 +36,7 @@ import { SITE_VENDOR, SITE_SYSTEM } from '../consts';
         </a>
       </div>
     </div>
-  </Frame>
+  </Frame></details>
 </Layout>
 
 <script>

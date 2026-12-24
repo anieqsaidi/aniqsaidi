@@ -1,60 +1,74 @@
----
-import { SITE_TITLE } from '../consts';
-import TerminalToggles from './TerminalToggles.astro';
-const year = new Date().getFullYear();
----
-
-<footer class="t-footer">
-  <div class="t-meta">
-    <p class="footer-identity">
-      <span class="status-light" aria-hidden="true"></span>
-      <span class="identity-rotator" aria-hidden="true">
-        <span id="identity-word">SELANGOREAN</span><span class="identity-cursor">_</span>
-      </span>
-      <span class="sr-only">Selangorean, thinker, builder, and problem solver.</span>
-    </p>
-    <TerminalToggles class="toggles--footer" />
-  </div>
-  <p class="t-colophon">{SITE_TITLE} &copy; {year} // POWERED BY AYAM GEPUK</p>
+<footer class="night-footer">
+  <form id="terminal-command">
+    <label for="terminal-input"><span>aniq@system </span>%</label>
+    <input id="terminal-input" aria-label="Terminal command" placeholder="Type help or press /" autocapitalize="off" autocomplete="off" spellcheck="false" />
+  </form>
+  <button type="button" id="sambal">Powered by Ayam Gepuk</button>
+  <a class="sitemap-icon" href="/sitemap/" aria-label="Sitemap" title="Sitemap">
+    <svg aria-hidden="true" viewBox="0 0 22 22" width="22" height="22" fill="currentColor">
+      <path d="M8 1h6v6H8zM10 7h2v3h8v5h-2v-3h-6v3h-2v-3H4v3H2v-5h8zM0 15h6v6H0zM8 15h6v6H8zM16 15h6v6h-6z"/>
+    </svg>
+  </a>
+  <details id="terminal-settings">
+    <summary aria-label="Settings" title="Settings">
+      <svg aria-hidden="true" viewBox="0 0 20 20" width="22" height="22" fill="currentColor">
+        <path fill-rule="evenodd" d="M8 0h4v3h2V2h2v2h2v2h-1v2h3v4h-3v2h1v2h-2v2h-2v-1h-2v3H8v-3H6v1H4v-2H2v-2h1v-2H0V8h3V6H2V4h2V2h2v1h2zM8 6v1H7v1H6v4h1v1h1v1h4v-1h1v-1h1V8h-1V7h-1V6z"/>
+      </svg>
+    </summary>
+    <div class="settings-panel">
+      <button type="button" id="crt-toggle" aria-pressed="true">CRT ON</button>
+      <button type="button" data-action="sound" aria-pressed="true"><span data-sound-label>Sound</span></button>
+    </div>
+  </details>
 </footer>
-
 <script>
-  const identityWord = document.querySelector<HTMLElement>('#identity-word');
-  const identityWords = ['SELANGOREAN', 'THINKERER', 'DEBUGGER', 'GEPUK ADDICT', 'MATCHANATED'];
-
-  if (identityWord && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let wordIndex = 0;
-    let characterIndex = identityWords[0].length;
-    let deleting = false;
-
-    const typeIdentity = () => {
-      const word = identityWords[wordIndex];
-
-      if (!deleting && characterIndex < word.length) {
-        characterIndex += 1;
-        identityWord.textContent = word.slice(0, characterIndex);
-        window.setTimeout(typeIdentity, 90);
-        return;
-      }
-
-      if (!deleting) {
-        deleting = true;
-        window.setTimeout(typeIdentity, 1400);
-        return;
-      }
-
-      if (characterIndex > 0) {
-        characterIndex -= 1;
-        identityWord.textContent = word.slice(0, characterIndex);
-        window.setTimeout(typeIdentity, 55);
-        return;
-      }
-
-      deleting = false;
-      wordIndex = (wordIndex + 1) % identityWords.length;
-      window.setTimeout(typeIdentity, 250);
-    };
-
-    window.setTimeout(typeIdentity, 1400);
+  import { publicPages } from '../data/publicNavigation';
+  const prompt = document.querySelector<HTMLInputElement>('#terminal-input')!;
+  const commands = new Map<string,string>(publicPages.map(([name,url]) => [name.toLowerCase(),url]));
+  commands.set('help','/sitemap/');
+  commands.set('ls','/sitemap/');
+  commands.set('whoami','/about/');
+  commands.set('clear','/');
+  commands.set('resume','/resume/');
+  document.querySelector('#terminal-command')!.addEventListener('submit', event => {
+    event.preventDefault();
+    const command = prompt.value.trim().toLowerCase().replace(/^cd +/, '');
+    const url = commands.get(command);
+    if (url) location.assign(url);
+    else {
+      prompt.setCustomValidity('Unknown command. Type help for the directory.');
+      prompt.reportValidity();
+      prompt.select();
+    }
+  });
+  prompt.oninput = () => prompt.setCustomValidity('');
+  window.addEventListener('keydown', event => {
+    if (event.metaKey || event.altKey || event.ctrlKey || event.defaultPrevented) return;
+    if (event.key === 'Escape' && event.target === prompt) {
+      prompt.value = '';
+      prompt.setCustomValidity('');
+      prompt.blur();
+    }
+    if (event.key === '/' && !(event.target as HTMLElement).closest('input,textarea,select,[contenteditable],dialog')) {
+      event.preventDefault();
+      prompt.focus();
+    }
+  });
+  const crt = document.querySelector<HTMLButtonElement>('#crt-toggle')!;
+  const screen = document.documentElement.dataset;
+  function drawScanlines() {
+    crt.textContent = screen.scanlines === 'off' ? 'CRT OFF' : 'CRT ON';
+    crt.setAttribute('aria-pressed', String(screen.scanlines !== 'off'));
   }
+  crt.onclick = () => {
+    screen.scanlines = screen.scanlines === 'off' ? 'on' : 'off';
+    localStorage.setItem('aniqsaidi.crt', screen.scanlines);
+    drawScanlines();
+  };
+  drawScanlines();
+
+  const egg = document.getElementById('sambal')!;
+  egg.onclick = () => {
+    egg.textContent = egg.textContent?.startsWith('Powered') ? '$ sudo tambah sambal 🌶' : 'Powered by Ayam Gepuk';
+  };
 </script>

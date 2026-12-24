@@ -1,4 +1,5 @@
-import { SITE_FIELDS_PUBLISHED_KEY, defaultSiteFields, normalizeSiteFields } from '../data/siteFields';
+import { readPublished } from './contentSync';
+import { defaultSiteFields, normalizeSiteFields } from '../data/siteFields';
 import type { CmsPageId } from '../data/cmsSchema';
 import { firebaseConfigured, getFirebasePublicServices } from '../lib/firebase';
 import { renderPublishedPage } from './publicCmsRender';
@@ -78,32 +79,25 @@ export async function loadSiteContent() {
       console.warn('Draft preview content could not be loaded.', error);
     }
   }
-  if (import.meta.env.DEV) {
-    try {
-      const local = localStorage.getItem(SITE_FIELDS_PUBLISHED_KEY);
-      if (local) applyFields(normalizeSiteFields(JSON.parse(local)));
-    } catch (error) {
-      console.warn('Local page content could not be loaded.', error);
-    }
-  }
 
   if (!firebaseConfigured) return;
-  try {
+  const pageId = pageIdFromPath(window.location.pathname);
+  const structured = ['about', 'experience', 'certifications', 'awards', 'leadership', 'archives'].includes(pageId);
+  const result = await readPublished(async () => {
     const [services, firestore] = await Promise.all([getFirebasePublicServices(), import('firebase/firestore/lite')]);
     if (!services) return;
-    const pageId = pageIdFromPath(window.location.pathname);
-    const supportsStructuredContent = ['about', 'experience', 'certifications', 'awards', 'leadership', 'archives'].includes(pageId);
-    const [content, seo, structuredPage] = await Promise.all([
+    // Metadata does not need to delay the visible page.
+    void firestore.getDoc(firestore.doc(services.db, 'cmsSeo', 'published'))
+      .then(snapshot => { if (snapshot.exists()) applySeo(snapshot.data()); })
+      .catch(error => console.warn('SEO metadata unavailable.', error));
+    if (!structured && !document.querySelector('[data-cms-field]')) return;
+    return Promise.allSettled([
       firestore.getDoc(firestore.doc(services.db, 'siteContent', 'pages')),
-      firestore.getDoc(firestore.doc(services.db, 'cmsSeo', 'published')),
-      supportsStructuredContent
-        ? firestore.getDoc(firestore.doc(services.db, 'cmsPublished', pageId))
-        : Promise.resolve(null),
+      structured ? firestore.getDoc(firestore.doc(services.db, 'cmsPublished', pageId)) : Promise.resolve(null),
     ]);
-    if (content.exists()) applyFields(normalizeSiteFields(content.data().fields));
-    if (seo.exists()) applySeo(seo.data());
-    if (structuredPage?.exists()) renderPublishedPage(pageId as CmsPageId, structuredPage.data());
-  } catch (error) {
-    console.warn('Published page content could not be loaded.', error);
-  }
+  });
+  if (!result) return;
+  const [fields, page] = result;
+  if (fields.status === 'fulfilled' && fields.value.exists()) applyFields(normalizeSiteFields(fields.value.data().fields));
+  if (page.status === 'fulfilled' && page.value?.exists()) renderPublishedPage(pageId as CmsPageId, page.value.data());
 }

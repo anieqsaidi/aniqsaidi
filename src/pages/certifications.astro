@@ -1,4 +1,5 @@
 ---
+import NightTitle from '../components/NightTitle.astro';
 import Layout from '../layouts/Layout.astro';
 import Frame from '../components/Frame.astro';
 import AnimatedText from '../components/AnimatedText.astro';
@@ -45,8 +46,10 @@ const highlightRecords = certifications.map((certification, index) => ({
 ---
 
 <Layout title="CERTIFICATIONS" description="Professional certifications earned by Aniq Saidi.">
+  <NightTitle path="certs" command="ls credentials/" heading="Credentials" description="Professional certifications and continuing education." />
   <Frame title="CERTIFICATIONS">
     <RecordHighlights page="certifications" records={highlightRecords} />
+    <div id="credential-filters" aria-label="Filter credentials"></div>
     <ContentSort scope="certifications" />
     <div class="credential-list" data-cms-collection="certifications.certifications" data-sort-scope="certifications" data-sort-container>
       {sortedCertifications.map((certification) => (
@@ -73,3 +76,38 @@ const highlightRecords = certifications.map((certification, index) => ({
     </div>
   </Frame>
 </Layout>
+<script>
+  import { decorateRecords } from '../scripts/recordArt';
+  decorateRecords();
+</script>
+
+<script>
+  const filters = document.getElementById('credential-filters')!;
+  const credentials = document.querySelector<HTMLElement>('.credential-list')!;
+  const categories = [
+    ['Scrum', /scrum|agile/i], ['Cloud', /AWS|Azure|cloud/i],
+    ['Data', /tableau|qlik|power bi|sql|analytics|data/i], ['Development', /python|javascript|programming/i]
+  ] as const;
+  const buttons = ['All', ...categories.map(([name]) => name)].map(name => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.onclick = () => { selected = name; filterCredentials(); };
+    filters.append(button);
+    return button;
+  });
+  let selected = 'All';
+  function filterCredentials() {
+    const records = [...credentials.querySelectorAll<HTMLElement>('.credential')];
+    for (const button of buttons) {
+      const pattern = categories.find(([name]) => name === button.textContent)?.[1];
+      button.hidden = !!pattern && !records.some(r => pattern.test(r.textContent || ''));
+      if (button.hidden && selected === button.textContent) selected = 'All';
+    }
+    const pattern = categories.find(([name]) => name === selected)?.[1];
+    records.forEach(r => r.hidden = !!pattern && !pattern.test(r.textContent || ''));
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === selected)));
+  }
+  filterCredentials();
+  new MutationObserver(filterCredentials).observe(credentials, {childList:true,subtree:true});
+</script>

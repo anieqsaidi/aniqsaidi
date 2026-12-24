@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NightTitle from '../components/NightTitle.astro';
+import { publicPages } from '../data/publicNavigation';
+---
+<Layout title="Site map">
+  <NightTitle path="" command="tree ./" heading="Site map" />
+  <p>Press / to focus the terminal. Type a page name, whoami for About or clear for Home. Press Esc to leave the prompt.</p>
+  <div class="site-map">
+    {publicPages.map(([name,url,description],i) => <a href={url}>
+      <small>{String(i+1).padStart(2,'0')} /</small>
+      <strong>{name}</strong>
+      <span>{description}</span>
+    </a>)}
+  </div>
+</Layout>

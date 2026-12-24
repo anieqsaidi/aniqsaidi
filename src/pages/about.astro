@@ -1,11 +1,14 @@
 ---
+import NightTitle from '../components/NightTitle.astro';
 import Layout from '../layouts/Layout.astro';
 import Frame from '../components/Frame.astro';
 import AnimatedText from '../components/AnimatedText.astro';
-import { education, profile, undergraduateThesis } from '../data/cv';
+import { education, profile, undergraduateThesis, skillGroups } from '../data/cv';
 ---
 
 <Layout title="ABOUT" description="About Aniq Saidi, software engineer based in Selangor, Malaysia.">
+  <NightTitle path="about" command="cat profile.md" heading="Behind the code" description="Software engineer. Selangorean. Always learning." />
+  <div class="personal-file">
   <Frame title="PROFILE">
     <div class="profile-grid">
       <div class="profile-avatar-shell">
@@ -34,6 +37,12 @@ import { education, profile, undergraduateThesis } from '../data/cv';
     </div>
   </Frame>
 
+  <section class="skills">
+    <h2>Technical skills</h2>
+    {skillGroups.map(([title, skills]) => <div><strong>{title}</strong><p>{skills}</p></div>)}
+    <a href="/certifications/">View credentials →</a>
+  </section>
+  </div>
   <Frame title="EDUCATION">
     <div class="credential-list" data-cms-collection="about.education">
       {education.map((item, index) => (
@@ -75,6 +84,7 @@ import { education, profile, undergraduateThesis } from '../data/cv';
       ))}
     </div>
   </Frame>
+  <a href="/leadership/">Campus life →</a>
 </Layout>
 
 <style is:global>

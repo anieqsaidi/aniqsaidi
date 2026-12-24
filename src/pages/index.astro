@@ -1,181 +1,79 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Frame from '../components/Frame.astro';
-import AnimatedText from '../components/AnimatedText.astro';
-import AnimatedWord from '../components/AnimatedWord.astro';
-import { defaultHomeContent } from '../data/homeContent';
 
+import Layout from '../layouts/Layout.astro';
+import NightTitle from '../components/NightTitle.astro';
+import { defaultHomeContent } from '../data/homeContent';
 const { profile, queue } = defaultHomeContent;
 ---
-
 <Layout>
-  <div class="home-system is-content-loading" data-home-content aria-busy="true">
-    <Frame title="WELCOME" class="home-console">
-      <div class="home-console-grid">
-        <section class="home-console-identity" aria-labelledby="home-greeting">
-          <h1 id="home-greeting" data-home-greeting>
-            <AnimatedWord text={profile.greeting} effect="pulse" delay={-3.6} />.
-          </h1>
-
-          <div class="home-core" aria-hidden="true">
-            <!-- Malaysia boundary: Natural Earth 1:50m, public domain. -->
-            <svg class="home-map" viewBox="0 0 300 130" role="presentation">
-              <path class="home-map-land" d="M18.7 23.5L19.5 20.1L20.7 19.9L21.8 21.9L25.8 23.4L27.6 23.2L29.3 26.4L31.8 26.4L32.1 30.6L30.8 33.4L32.6 35.4L33.7 34.9L34.7 33.1L38.9 31.4L40.6 33.3L42.2 33.3L43.3 32.6L46.5 26.4L49 27L49.9 27.5L52.6 32L60.5 38.7L65 47L65.6 49.7L65.8 53.8L64.3 63L65.6 66.7L65.4 75.4L66.7 77.7L70.6 80.6L76.3 93.3L77.3 96.8L76.8 98.2L75.7 98.6L74.9 97.9L73 94.7L73.1 97.2L68.9 97.3L66.9 99L65.9 99.1L64.2 95.9L55.3 91.3L52.8 88.5L47.2 85.5L42 80.7L38.4 79.1L35.2 76.1L36 74.2L35.3 70.6L27 60.1L28.2 59.2L25.6 54.1L25.6 49.9L21.9 36.1L21.8 30.2Z M264.2 57.1L257.5 54.6L249.3 54.1L247.9 55L245.4 54.2L242.4 55.3L240.1 54.4L237.5 56.7L236 60.5L235.9 67.8L234.4 73.9L232.3 74.5L231.5 74L229.6 75.9L229.1 79.8L230.5 81.4L225 85.5L224.6 86.8L225.6 89.5L225.2 90.7L223.8 91.4L222.8 94.8L221.1 97.3L219.4 96.6L212.5 97.5L208.6 100.5L207.1 99.4L199.9 97.5L199.7 95.9L192.5 95.7L188.4 97.5L186.9 101.8L184.7 102.3L183.1 103.8L178.5 104L173.1 103.2L164.8 106L153.9 96.2L152.5 92.5L151.3 91.4L152.4 88.8L155.7 92.6L159.3 93.6L162.6 93.3L167.1 95.9L170.2 96.1L174.9 98.1L172.1 95.7L173.9 93L175.5 87.1L174.5 84.8L175.1 82.7L176.7 83.8L178 83.5L178 79.8L180.5 77.1L196.2 73.3L200.5 71.3L206.1 63.4L212.8 56L214.1 51.1L214.8 50.8L218.5 55.7L219.8 55.8L223.1 59L224.8 57.1L225.7 53.8L224.4 49L228.4 46.3L229.5 53.8L232.5 54.2L230 46.3L233.3 45.8L236.2 41.9L233.9 38.7L236.5 35.9L240.3 35.7L242.9 31.7L244 28.1L253 15.3L254 17.8L253.1 21L257.9 15.7L260.3 20L265.2 23L265.9 26L263.2 31.7L270.2 29.2L271.8 32L269.3 33.1L269.8 34.3L275.2 32.9L278.6 36L283.7 38.4L287.8 39.4L287.8 41.8L286.1 43.3L279.6 45.3L273.9 45L272.8 47.3L278.6 52.8L277.9 54L270.3 55.9L265.9 54.5Z M76.4 78.3L75.1 77.8L75.8 76.3Z M21 40.4L19.7 40.6L19.8 38.2L21.7 38.7Z M14.8 23.1L15.8 24.7L13.4 26.1L12 23.8Z M258.1 12.7L257.3 13.5L257 11.3L258.2 10.2L259.8 10L259.9 11.9Z M177.2 83L176.1 82.7L176.4 77.8L177 78.7Z M268.6 56.8L265.2 57.1L265.4 55.9L266.1 55.7Z" />
-              <circle class="home-map-marker-ring" cx="38.1" cy="72.9" r="6" />
-              <circle class="home-map-marker" cx="38.1" cy="72.9" r="2.8" />
-            </svg>
-          </div>
-
-          <p class="home-core-caption" data-home-identity>
-            {profile.role} // {profile.location}<br />
-            <span data-home-node>NODE: {profile.node} // STATUS: {profile.status}</span>
-          </p>
-        </section>
-
-        <section class="home-launch" aria-labelledby="home-start">
-          <h2 id="home-start">&gt; START HERE</h2>
-          <p data-home-start-copy>
-            {profile.startCopy}
-          </p>
-          <div class="home-actions">
-            <a class="home-action" href="/about/" data-sfx>
-              VIEW PROFILE <span aria-hidden="true">&nbsp;›</span>
-            </a>
-            <a class="home-action" href={`mailto:${profile.email}`} data-home-email data-sfx>
-              EMAIL <span aria-hidden="true">&nbsp;↗</span>
-            </a>
-            <a class="home-action" href={profile.linkedin} data-home-linkedin target="_blank" rel="noopener noreferrer" data-sfx>
-              LINKEDIN <span aria-hidden="true">&nbsp;↗</span>
-            </a>
-          </div>
-
-          <div class="home-console-rule"></div>
-
-          <h2>&gt; CURRENT JOB</h2>
-          <p class="home-build-note" data-home-progress>
-            <AnimatedText
-              text={profile.progress}
-              word="healthcare"
-              effect="scan"
-              delay={-4.8}
-            />
-          </p>
-        </section>
+  <div data-home-content class="home-system" data-pending aria-busy="true">
+    <div class="home-hero">
+      <canvas id="sunset" width="640" height="220" role="img" aria-label="MRT beneath the Kuala Lumpur skyline at sunset"></canvas>
+      <div class="intro">
+        <NightTitle path="home" command="whoami" />
+        <h1 data-home-greeting>Aniq Saidi</h1>
+        <p data-home-identity>{profile.role} · {profile.location}</p>
+        <p class="night-description" data-home-progress>{profile.progress}</p>
+        <div class="departures"><a href="/projects/">View projects ▸</a><a href="/about/">About me ↗</a></div>
       </div>
-    </Frame>
-
-    <Frame title={`ACTIVE QUEUE // ${String(queue.length).padStart(2, '0')}`} class="home-progress-frame">
-      <div class="home-progress-grid">
-        <article class="home-progress-item" data-queue-id={queue[0].id}>
-          <span class="home-progress-number" data-queue-label>01 // {queue[0].label}</span>
-          <p data-queue-description>
-            <AnimatedText
-              text={queue[0].description}
-              word="appointments"
-              effect="pulse"
-              delay={-5.2}
-            />
-          </p>
-        </article>
-
-        <article class="home-progress-item" data-queue-id={queue[1].id}>
-          <span class="home-progress-number" data-queue-label>02 // {queue[1].label}</span>
-          <p data-queue-description>
-            <AnimatedText
-              text={queue[1].description}
-              word="doctors"
-              effect="scan"
-              delay={-2.8}
-            />
-          </p>
-        </article>
-
-        <article class="home-progress-item" data-queue-id={queue[2].id}>
-          <span class="home-progress-number" data-queue-label>03 // {queue[2].label}</span>
-          <p data-queue-description>
-            <AnimatedText
-              text={queue[2].description}
-              word="payroll"
-              effect="wave"
-              delay={-4.1}
-            />
-          </p>
-        </article>
-
-        <article class="home-progress-item" data-queue-id={queue[3].id}>
-          <span class="home-progress-number" data-queue-label>04 // {queue[3].label}</span>
-          <p data-queue-description>
-            <AnimatedText
-              text={queue[3].description}
-              word="clearer"
-              effect="decode"
-              delay={-3.4}
-              alt="CL34R3R"
-            />
-          </p>
-        </article>
-
-        <article class="home-progress-item" data-queue-id={queue[4].id}>
-          <span class="home-progress-number" data-queue-label>05 // {queue[4].label}</span>
-          <p data-queue-description>
-            <AnimatedText
-              text={queue[4].description}
-              word="locums"
-              effect="pulse"
-              delay={-5.7}
-            />
-          </p>
-        </article>
+      <div class="track-links">
+        <button type="button" id="run-train">Run MRT →</button>
+        <a href="/experience/">Ride the career line →</a>
       </div>
-    </Frame>
+    </div>
+    <div class="night-row">
+      <h2>Selected work</h2>
+      <a href="/projects/">Browse projects →</a>
+    </div>
+    <div class="home-progress-grid" id="work-list">
+      {queue.map((item,i) => <details data-queue-id={item.id}>
+        <summary data-queue-label>{String(i+1).padStart(2,'0')} / {item.label}</summary>
+        <p data-queue-description>{item.description}</p>
+      </details>)}
+    </div>
+    <button type="button" id="more-work" aria-controls="work-list" aria-expanded="false" hidden>Show all work</button>
+    <div class="night-row">
+      <a href="/experience/">Explore my career line →</a>
+      <a href="/resume/" data-cms-resume-link>Request résumé ↗</a>
+    </div>
+    <details class="home-contact">
+      <summary>Profile and contact</summary>
+      <p data-home-start-copy>{profile.startCopy}</p>
+      <div class="home-actions">
+        <a href="/about/">Profile</a><a href={`mailto:${profile.email}`}>Email</a><a href={profile.linkedin}>LinkedIn</a>
+      </div>
+    </details>
   </div>
 </Layout>
 
 <script>
-  import { HOME_PUBLISHED_KEY, normalizeHomeContent, type HomeContent } from '../data/homeContent';
+  import { sunset } from '../scripts/sunset.js';
+  sunset(document.getElementById('sunset'), document.getElementById('run-train'));
+
+  import { readPublished, syncContent } from '../scripts/contentSync';
+  import { normalizeHomeContent, type HomeContent } from '../data/homeContent';
   import type { CmsPages } from '../data/cmsSchema';
   import { firebaseConfigured, getFirebasePublicServices } from '../lib/firebase';
 
   type DynamicHome = CmsPages['home']['data'];
 
-  const effects = {
-    'patient-management': { word: 'appointments', effect: 'pulse', delay: '-5.2s' },
-    'electronic-manuals': { word: 'doctors', effect: 'scan', delay: '-2.8s' },
-    recruitment: { word: 'payroll', effect: 'wave', delay: '-4.1s' },
-    'corporate-web': { word: 'clearer', effect: 'decode', delay: '-3.4s', alt: 'CL34R3R' },
-    'workforce-portal': { word: 'locums', effect: 'pulse', delay: '-5.7s' },
-  } as const;
-
-  function animatedText(element: Element | null, text: string, word: string, effect: string, delay: string, alt?: string) {
-    if (!element) return;
-    const index = text.toLowerCase().indexOf(word.toLowerCase());
-    if (index < 0) {
-      element.textContent = text;
-      return;
-    }
-    const match = text.slice(index, index + word.length);
-    const span = document.createElement('span');
-    span.className = `word-fx word-fx--${effect}`;
-    span.dataset.text = match;
-    span.dataset.alt = alt ?? match.replace(/[A-Za-z]/g, (character) =>
-      String.fromCharCode(33 + (character.charCodeAt(0) % 60)));
-    span.style.setProperty('--word-fx-delay', delay);
-    element.replaceChildren(text.slice(0, index), span, text.slice(index + word.length));
-    span.textContent = match;
+  const more = document.getElementById('more-work')!;
+  function showWork(expanded: boolean) {
+    const rows = document.querySelectorAll<HTMLElement>('#work-list details');
+    rows.forEach((row,i) => row.hidden = !expanded && i >= 3);
+    more.hidden = rows.length <= 3;
+    more.textContent = expanded ? 'Show less ↑' : 'Show all work (' + rows.length + ') ↓';
+    more.setAttribute('aria-expanded',String(expanded));
   }
+  more.onclick = () => showWork(more.getAttribute('aria-expanded') !== 'true');
+  showWork(false);
 
   function applyHome(content: DynamicHome) {
-    const greeting = document.querySelector('[data-home-greeting]');
-    animatedText(greeting, `${content.profile.greeting}.`, content.profile.greeting, 'pulse', '-3.6s');
-    const identity = document.querySelector('[data-home-identity]');
-    if (identity) {
-      identity.firstChild!.textContent = `${content.profile.role} // Selangor, Malaysia`;
-    }
-    const node = document.querySelector('[data-home-node]');
-    if (node) node.textContent = `NODE: ${content.profile.node} // STATUS: ${content.profile.status}`;
-    const copy = document.querySelector('[data-home-start-copy]');
-    if (copy) copy.textContent = content.profile.startCopy;
-    animatedText(document.querySelector('[data-home-progress]'), content.profile.progress, 'healthcare', 'scan', '-4.8s');
+    const greeting = document.querySelector('[data-home-greeting]')!;
+    greeting.textContent = /^hello,? i[’']m aniq[.!]?$/i.test(content.profile.greeting.trim()) ? 'Aniq Saidi' : content.profile.greeting;
+    document.querySelector('[data-home-identity]')!.textContent = `${content.profile.role} · ${content.profile.location.replace(/^Sungai Buloh, /i, '')}`;
+    document.querySelector('[data-home-start-copy]')!.textContent = content.profile.startCopy;
+    document.querySelector('[data-home-progress]')!.textContent = content.profile.progress;
 
     const actions = document.querySelector<HTMLElement>('.home-actions');
     const publishedActions = [...content.callsToAction].filter((item) => item.status === 'published').sort((a, b) => a.sortOrder - b.sortOrder);
@@ -188,19 +86,31 @@ const { profile, queue } = defaultHomeContent;
     }));
 
     const queue = [...content.queue].filter((item) => item.status === 'published').sort((a, b) => a.sortOrder - b.sortOrder);
+    const cases: Record<string,string> = {
+      'patient-management': 'patient-management-platform',
+      'electronic-manuals': 'centralized-hospital-information-system',
+      recruitment: 'human-resource-management-system',
+      'corporate-web': 'healthcare-corporate-website',
+      'workforce-portal': 'healthcare-workforce-portal',
+    };
     const grid = document.querySelector<HTMLElement>('.home-progress-grid');
     if (grid) grid.replaceChildren(...queue.map((item, index) => {
-      const article = document.createElement('article'); article.className = 'home-progress-item'; article.dataset.queueId = item.id;
-      const label = document.createElement('span'); label.className = 'home-progress-number'; label.dataset.queueLabel = '';
-      label.textContent = `${String(index + 1).padStart(2, '0')} // ${item.label}`;
+      const article = document.createElement('details'); article.dataset.queueId = item.id;
+      const label = document.createElement('summary'); label.dataset.queueLabel = '';
+      label.textContent = `${String(index + 1).padStart(2, '0')} / ${item.label}`;
       const description = document.createElement('p'); description.dataset.queueDescription = '';
-      const effect = effects[item.id as keyof typeof effects];
-      if (effect) animatedText(description, item.description, effect.word, effect.effect, effect.delay, 'alt' in effect ? effect.alt : undefined);
-      else description.textContent = item.description;
-      article.append(label, description); return article;
+      description.textContent = item.description;
+      article.append(label, description);
+      const slug = cases[item.id];
+      if (slug) {
+        const link = document.createElement('a');
+        link.href = '/projects/?project=' + slug;
+        link.textContent = 'Open project →';
+        article.append(link);
+      }
+      return article;
     }));
-    const frameTitle = document.querySelector<HTMLElement>('.home-progress-frame .frame-title');
-    if (frameTitle) frameTitle.textContent = `ACTIVE QUEUE // ${String(queue.length).padStart(2, '0')}`;
+    showWork(more.getAttribute('aria-expanded') === 'true');
   }
 
   const legacyHome = (value: HomeContent): DynamicHome => ({
@@ -213,63 +123,25 @@ const { profile, queue } = defaultHomeContent;
     ],
   });
 
-  const homeRoot = document.querySelector<HTMLElement>('[data-home-content]');
-  const revealHome = () => {
-    homeRoot?.classList.remove('is-content-loading');
-    homeRoot?.removeAttribute('aria-busy');
-  };
-  const homeSyncStarted = performance.now();
-  const revealHomeAfterMinimum = () => window.setTimeout(
-    revealHome,
-    Math.max(0, 650 - (performance.now() - homeSyncStarted)),
-  );
-  const homeSyncDeadline = window.setTimeout(revealHome, 6000);
-
-  const isDraftPreview = new URLSearchParams(location.search).get('cms-preview') === 'draft';
-  if (isDraftPreview) {
-    try {
+  void syncContent(document.querySelector<HTMLElement>('[data-home-content]')!, async () => {
+    if (new URLSearchParams(location.search).get('cms-preview') === 'draft') {
       const payload = JSON.parse(sessionStorage.getItem('aniq-cms-public-preview') ?? '{}') as { home?: HomeContent; pages?: { home?: CmsPages['home'] } };
       if (payload.pages?.home) applyHome(payload.pages.home.data);
       else if (payload.home) applyHome(legacyHome(normalizeHomeContent(payload.home)));
-    } catch (error) {
-      console.warn('HOME draft preview could not be loaded.', error);
-    } finally {
-      window.clearTimeout(homeSyncDeadline);
-      revealHomeAfterMinimum();
+      return;
     }
-  }
-
-  if (!isDraftPreview && firebaseConfigured) {
-    Promise.all([getFirebasePublicServices(), import('firebase/firestore/lite')])
-      .then(([services, firestore]) => {
-        if (!services) return;
-        return Promise.all([
-          firestore.getDoc(firestore.doc(services.db, 'cmsPublished', 'home')),
-          firestore.getDoc(firestore.doc(services.db, 'siteContent', 'home')),
-        ]);
-      })
-      .then((snapshots) => {
-        if (!snapshots) return;
-        const [structured, legacy] = snapshots;
-        if (structured.exists()) {
-          const page = structured.data() as CmsPages['home'];
-          if (page.schemaVersion === 2 && page.pageId === 'home') applyHome(page.data);
-          return;
-        }
-        if (!legacy.exists()) return;
-        const content = normalizeHomeContent(legacy.data());
-        applyHome(legacyHome(content));
-        localStorage.setItem(HOME_PUBLISHED_KEY, JSON.stringify(content));
-      })
-      .catch((error) => console.warn('Published HOME content could not be loaded.', error))
-      .finally(() => {
-        window.clearTimeout(homeSyncDeadline);
-        revealHomeAfterMinimum();
-      });
-  }
-
-  if (!isDraftPreview && !firebaseConfigured) {
-    window.clearTimeout(homeSyncDeadline);
-    revealHomeAfterMinimum();
-  }
+    if (!firebaseConfigured) return;
+    const published = await readPublished(async () => {
+      const [services, firestore] = await Promise.all([getFirebasePublicServices(), import('firebase/firestore/lite')]);
+      if (!services) return;
+      const structured = await firestore.getDoc(firestore.doc(services.db, 'cmsPublished', 'home'));
+      if (structured.exists()) {
+        const page = structured.data() as CmsPages['home'];
+        if (page.schemaVersion === 2 && page.pageId === 'home') return page.data;
+      }
+      const legacy = await firestore.getDoc(firestore.doc(services.db, 'siteContent', 'home'));
+      if (legacy.exists()) return legacyHome(normalizeHomeContent(legacy.data()));
+    });
+    if (published) applyHome(published);
+  });
 </script>

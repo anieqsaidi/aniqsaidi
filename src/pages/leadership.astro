@@ -1,4 +1,5 @@
 ---
+import NightTitle from '../components/NightTitle.astro';
 import Layout from '../layouts/Layout.astro';
 import Frame from '../components/Frame.astro';
 import AnimatedText from '../components/AnimatedText.astro';
@@ -22,6 +23,7 @@ const highlightRecords = leadership.map(([title, detail], index) => ({
 ---
 
 <Layout title="LEADERSHIP" description="Leadership experience of Aniq Saidi.">
+  <NightTitle path="leadership" command="cat community.log" heading="Beyond work" description="Student representation, campus initiatives and community involvement." />
   <Frame title="LEADERSHIP">
     <RecordHighlights page="leadership" records={highlightRecords} />
     <ContentSort scope="leadership" />
@@ -51,3 +53,7 @@ const highlightRecords = leadership.map(([title, detail], index) => ({
     </div>
   </Frame>
 </Layout>
+<script>
+  import { decorateRecords } from '../scripts/recordArt';
+  decorateRecords();
+</script>

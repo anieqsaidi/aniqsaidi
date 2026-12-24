@@ -1,4 +1,5 @@
 ---
+import NightTitle from '../components/NightTitle.astro';
 import Layout from '../layouts/Layout.astro';
 import Frame from '../components/Frame.astro';
 import AnimatedText from '../components/AnimatedText.astro';
@@ -22,8 +23,10 @@ const highlightRecords = awards.map(([title, detail], index) => ({
 ---
 
 <Layout title="AWARDS" description="Awards, recognition, and leadership achievements of Aniq Saidi.">
+  <NightTitle path="awards" command="cat honours.log" heading="Recognition" description="Milestones from my professional and university years." />
   <Frame title="AWARDS & RECOGNITION">
     <RecordHighlights page="awards" records={highlightRecords} />
+    <div class="award-filters" role="group" aria-label="Filter awards"></div>
     <ContentSort scope="awards" />
     <div class="credential-list" data-cms-collection="awards.awards" data-sort-scope="awards" data-sort-container>
       {sortedAwards.map(({ title, detail, index }) => (
@@ -50,3 +53,7 @@ const highlightRecords = awards.map(([title, detail], index) => ({
   </Frame>
 
 </Layout>
+<script>
+  import { decorateRecords } from '../scripts/recordArt';
+  decorateRecords();
+</script>

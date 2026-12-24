@@ -1,0 +1,45 @@
+---
+const { interactive = false } = Astro.props;
+---
+<div class="city">
+  {interactive && <div class="strip">
+    <span><b aria-hidden="true">●</b> Kuala Lumpur<span class="code"> / MY-KUL</span></span>
+    <time></time>
+    <button type="button">Run MRT →</button>
+  </div>}
+  <canvas width="2000" height="540" role="img" aria-label="MRT beneath the Kuala Lumpur skyline at night"></canvas>
+  {!interactive && <a href="/experience/" data-sfx>Explore the Career Line ↗</a>}
+</div>
+<style>
+  .city {position:relative; background:#0c151e; color:#f2f4f6; border:1px solid #293545; border-radius:5px; overflow:hidden}
+  canvas {display:block; width:100%}
+  .strip {display:flex; align-items:center; justify-content:space-between; padding:0 14px; font-size:13px; border-bottom:1px solid #293545}
+  b, button, a {color:#85f2c4}
+  button {min-height:44px; font-weight:600}
+  button:disabled, time {color:#b0bed1}
+  a {display:block; text-align:center; padding:6px; font-size:.85em}
+  a::before {content:''; position:absolute; inset:0}
+  @media(max-width:540px){
+    .strip {padding:0 8px; font-size:11px; flex-wrap:wrap}
+    .code {display:none}
+    canvas {width:132%; max-width:none; margin-left:-16%}
+  }
+</style>
+<script>
+  import { drawSkyline } from '../scripts/skyline.js';
+  document.querySelectorAll('.city').forEach(panel => {
+    const time = panel.querySelector('time');
+    if (time) {
+      const clock = new Intl.DateTimeFormat('en-GB', {
+        timeZone:'Asia/Kuala_Lumpur', hour:'2-digit', minute:'2-digit'
+      });
+      const tick = () => {
+        time.dateTime = clock.format(new Date());
+        time.textContent = time.dateTime + ' MYT';
+      };
+      tick();
+      setInterval(tick, 10000);
+    }
+    drawSkyline(panel);
+  });
+</script>

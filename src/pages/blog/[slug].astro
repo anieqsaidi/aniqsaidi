@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NightTitle from '../../components/NightTitle.astro';
+import { fieldNotes } from '../../data/fieldNotes';
+export function getStaticPaths() {
+  return fieldNotes.map(note => ({params:{slug:note.slug},props:{note}}));
+}
+const {note} = Astro.props;
+---
+<Layout title={note.title} description={note.summary}>
+  <article class="field-note">
+    <a href="/blog/">← Field notes</a>
+    <NightTitle path="blog" command={`cat ${note.slug}.md`} heading={note.title} />
+    <div class="night-note">{note.summary}</div>
+    {note.paragraphs.map(text => <p>{text}</p>)}
+    <a href={note.link}>{note.action} →</a>
+  </article>
+</Layout>
