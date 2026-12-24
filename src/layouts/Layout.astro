@@ -31,6 +31,7 @@ const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
   <head>
     <meta charset="UTF-8" />
     <link rel="preload" href="/fonts/WebPlus_IBM_VGA_8x16.woff" as="font" type="font/woff" crossorigin="anonymous" />
+    <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     <GoogleAnalytics />
     <meta
       name="viewport"
@@ -52,12 +53,6 @@ const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
     <meta name="twitter:image" id="site-twitter-image" content={socialImageUrl} />
     <meta name="generator" content={Astro.generator} />
     <Favicon />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -161,7 +156,7 @@ const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
       window.addEventListener('keydown', (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         const t = e.target as HTMLElement;
-        if (t.closest('input, textarea, select, [contenteditable]')) return;
+        if (t.closest('input, textarea, select, [contenteditable], dialog')) return;
         switch (e.key.toLowerCase()) {
           // Each hotkey is listed twice: the Latin key and the same
           // physical key under a Russian keyboard layout.

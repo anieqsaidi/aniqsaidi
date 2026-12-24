@@ -1,8 +1,5 @@
 <footer class="night-footer">
-  <form id="terminal-command">
-    <label for="terminal-input"><span>aniq@system </span>%</label>
-    <input id="terminal-input" aria-label="Terminal command" placeholder="Type help or press /" autocapitalize="off" autocomplete="off" spellcheck="false" />
-  </form>
+  <small class="copyright">© {new Date().getFullYear()} <span>Aniq Saidi</span></small>
   <button type="button" id="sambal">Powered by Ayam Gepuk</button>
   <a class="sitemap-icon" href="/sitemap/" aria-label="Sitemap" title="Sitemap">
     <svg aria-hidden="true" viewBox="0 0 22 22" width="22" height="22" fill="currentColor">
@@ -16,11 +13,29 @@
       </svg>
     </summary>
     <div class="settings-panel">
+      <button type="button" id="open-terminal" aria-haspopup="dialog" aria-keyshortcuts="/">Terminal <kbd>/</kbd></button>
       <button type="button" id="crt-toggle" aria-pressed="true">CRT ON</button>
       <button type="button" data-action="sound" aria-pressed="true"><span data-sound-label>Sound</span></button>
     </div>
   </details>
 </footer>
+<dialog id="command-palette" aria-labelledby="palette-title">
+  <div class="palette-body">
+    <div class="palette-heading">
+      <h2 id="palette-title">Terminal</h2>
+      <button type="button" id="close-terminal" aria-label="Close terminal">Esc ×</button>
+    </div>
+    <form id="terminal-command">
+      <label for="terminal-input">aniq@system %</label>
+      <input id="terminal-input" aria-label="Terminal command" placeholder="Type a command" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="go" autofocus />
+    </form>
+    <nav aria-label="Command shortcuts">
+      <a href="/about/">whoami <span>About</span></a>
+      <a href="/projects/">projects <span>Selected work</span></a>
+      <a href="/sitemap/">help <span>Sitemap</span></a>
+    </nav>
+  </div>
+</dialog>
 <script>
   import { publicPages } from '../data/publicNavigation';
   const prompt = document.querySelector<HTMLInputElement>('#terminal-input')!;
@@ -42,17 +57,29 @@
     }
   });
   prompt.oninput = () => prompt.setCustomValidity('');
+  const palette = document.querySelector<HTMLDialogElement>('#command-palette')!;
+  const settings = document.querySelector<HTMLDetailsElement>('#terminal-settings')!;
+  function openTerminal() {
+    if (document.querySelector('dialog[open]')) return;
+    if (settings.open) {
+      settings.open = false;
+      settings.querySelector('summary')?.focus();
+    }
+    prompt.value = '';
+    prompt.setCustomValidity('');
+    palette.showModal();
+    prompt.focus();
+  }
+  document.getElementById('open-terminal')!.onclick = openTerminal;
+  document.getElementById('close-terminal')!.onclick = () => palette.close();
+  palette.onclick = event => {
+    if (event.target === palette) palette.close();
+  };
   window.addEventListener('keydown', event => {
-    if (event.metaKey || event.altKey || event.ctrlKey || event.defaultPrevented) return;
-    if (event.key === 'Escape' && event.target === prompt) {
-      prompt.value = '';
-      prompt.setCustomValidity('');
-      prompt.blur();
-    }
-    if (event.key === '/' && !(event.target as HTMLElement).closest('input,textarea,select,[contenteditable],dialog')) {
-      event.preventDefault();
-      prompt.focus();
-    }
+    if (event.key !== '/' || event.metaKey || event.altKey || event.ctrlKey || event.defaultPrevented) return;
+    if ((event.target as HTMLElement).closest('input,textarea,select,[contenteditable],dialog')) return;
+    event.preventDefault();
+    openTerminal();
   });
   const crt = document.querySelector<HTMLButtonElement>('#crt-toggle')!;
   const screen = document.documentElement.dataset;

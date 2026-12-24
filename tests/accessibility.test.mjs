@@ -109,6 +109,10 @@ test('Last Train keeps the skyline controls and terminal accessible', async () =
   assert.match(home, /href="\/experience\/">Ride the career line →/);
   for (const path of publicPages) {
     const html = await htmlFor(path);
+    const footer = html.match(/<footer[^>]*>(.*?)<\/footer>/s)?.[1] ?? '';
+    assert.match(footer, /class="copyright"/);
+    assert.doesNotMatch(footer, /<input/);
+    assert.match(html, /<dialog id="command-palette"[^>]*>.*?id="terminal-input".*?<\/dialog>/s);
     assert.match(html, /id="terminal-input" aria-label="Terminal command"/);
     assert.match(html, /id="sambal">Powered by Ayam Gepuk<\/button>\s*<a [^>]*href="\/sitemap\/" aria-label="Sitemap"[^>]*>\s*<svg[^>]*aria-hidden="true"/);
     assert.match(html, /id="crt-toggle" aria-pressed="true"/);

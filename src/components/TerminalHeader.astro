@@ -5,7 +5,9 @@ const primaryLinks = [publicPages[0], publicPages[1], publicPages[3], publicPage
 const additionalLinks = publicPages.slice(4);
 ---
 <header class="night-header">
-  <a class="monogram" href="/" aria-label="Aniq Saidi home">a<span>&gt;_</span></a>
+  <a class="monogram" href="/" aria-label="Aniq Saidi home">
+    <img src="/pixel-monogram.svg" width="48" height="36" alt="" />
+  </a>
   <nav aria-label="Primary navigation">
     {primaryLinks.map(([name,url]) => <a href={url} aria-current={active(url)}>{name}</a>)}
     {additionalLinks.map(([name,url]) => <a class="desktop-nav-link" href={url} aria-current={active(url)}>{name}</a>)}

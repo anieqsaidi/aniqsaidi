@@ -1,6 +1,6 @@
 /* ============================================================
    RETRO TERMINAL THEME
-   Font: SF Mono with native monospace fallbacks.
+   Geist Mono for reading, IBM VGA for interface elements.
    ============================================================ */
 
 /* ---------- Dark palette ---------- */
@@ -72,7 +72,7 @@ html {
 }
 
 body {
-  font-family: 'SF Mono', SFMono-Regular, 'Geist Mono', ui-monospace, Menlo, Monaco, monospace;
+  font-family: var(--reading);
   font-size: 14px;
   line-height: 1.6;
   letter-spacing: 0;

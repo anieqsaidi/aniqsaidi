@@ -43,10 +43,9 @@ body::before,body::after,.word-fx::before,.word-fx::after {display:none}
 .night-header a,.night-header summary,.night-header button,.night-footer button {
   display:inline-flex;align-items:center;min-height:40px
 }
-.night-header a[aria-current],.monogram span,.night-header :is(a,button,summary):hover,.night-footer :is(a,button):hover,
+.night-header a[aria-current],.night-header :is(a,button,summary):hover,.night-footer :is(a,button):hover,
 .night-row a,.case-list button[aria-pressed=true],.case-list button:hover {color:var(--ansi-cyan)}
 .night-header nav>a[aria-current] {box-shadow:inset 0 -2px var(--ansi-cyan)}
-.monogram {font-size:29px;font-weight:bold;letter-spacing:-3px}
 summary {cursor:pointer;list-style:none}
 summary::-webkit-details-marker {display:none}
 .directory-panel {
