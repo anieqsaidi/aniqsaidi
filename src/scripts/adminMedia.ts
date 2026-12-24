@@ -1,6 +1,7 @@
-import { collection, doc, getDoc, getDocs, runTransaction, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocFromServer, getDocs, runTransaction, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { MEDIA_KINDS, type MediaKind, type MediaRecord, sanitizeResumeDocument } from '../data/cmsEditorial';
+import { CMS_PAGE_IDS } from '../data/cmsSchema';
 import { getFirebaseStorage } from '../lib/firebase';
 import { initializeAdminGate } from './adminAuth';
 import { auditPayload, recordAudit } from './adminOperations';
@@ -141,10 +142,20 @@ export async function initializeMediaAdmin() {
 
   const referencedBy = async (record: MediaRecord) => {
     if (!services) return [];
-    const paths = ['cmsDrafts', 'cmsPublished', 'cmsSeo', 'cmsResume'];
-    const snapshots = await Promise.all(paths.map((path) => getDocs(collection(services!.db, path))));
-    const needles = [record.id, record.publicUrl, record.originalUrl, record.storagePath].filter(Boolean);
-    return snapshots.flatMap((snapshot, index) => snapshot.docs.filter((item) => needles.some((needle) => JSON.stringify(item.data()).includes(needle))).map((item) => `${paths[index]}/${item.id}`));
+    const { db } = services;
+    // The rules authorize these documents by ID, so an unfiltered collection read fails.
+    const references = [
+      ...CMS_PAGE_IDS.flatMap((pageId) => [doc(db, 'cmsDrafts', pageId), doc(db, 'cmsPublished', pageId)]),
+      ...['draft', 'published'].flatMap((state) => [doc(db, 'cmsSeo', state), doc(db, 'cmsResume', state)]),
+      ...['home', 'pages'].flatMap((pageId) => [doc(db, 'siteDrafts', pageId), doc(db, 'siteContent', pageId)]),
+    ];
+    const snapshots = await Promise.all(references.map((reference) => getDocFromServer(reference)));
+    const needles = [record.id, record.publicUrl, record.originalUrl, record.thumbnailUrl, record.storagePath, record.originalStoragePath, record.thumbnailStoragePath].filter(Boolean);
+    return snapshots.filter((snapshot) => {
+      if (!snapshot.exists()) return false;
+      const content = JSON.stringify(snapshot.data());
+      return needles.some((needle) => content.includes(needle));
+    }).map((snapshot) => snapshot.ref.path);
   };
 
   form.addEventListener('submit', async (event) => {
@@ -210,8 +221,14 @@ export async function initializeMediaAdmin() {
       return setMessage('Public media reference copied.');
     }
     if (button.hasAttribute('data-media-usage')) {
-      const references = await referencedBy(record);
-      return setMessage(references.length ? `Used by: ${references.join(', ')}` : 'No draft or live references found.');
+      try {
+        const references = await referencedBy(record);
+        setMessage(references.length ? `Used by: ${references.join(', ')}` : 'No draft or live references found.');
+      } catch (error) {
+        console.error(error);
+        setMessage('Usage could not be checked. Try again after reconnecting or refreshing the page.', true);
+      }
+      return;
     }
     if (button.hasAttribute('data-media-save')) {
       record.altText = card.querySelector<HTMLTextAreaElement>('[data-media-alt]')?.value.trim() ?? record.altText;
@@ -225,18 +242,38 @@ export async function initializeMediaAdmin() {
       return setMessage(`${record.fileName} details saved.`);
     }
     if (button.hasAttribute('data-media-delete')) {
-      setMessage('Checking live and draft usage before delete…');
-      const references = await referencedBy(record);
-      if (references.length) return setMessage(`Cannot delete. This asset is used by: ${references.join(', ')}`, true);
-      if (!window.confirm(`Permanently delete ${record.fileName} and its stored variants?`)) return setMessage('Delete cancelled.');
-      for (const path of new Set([record.storagePath, record.originalStoragePath, record.thumbnailStoragePath].filter(Boolean))) {
-        try { await deleteObject(ref(storage!, path)); } catch (error) { if ((error as { code?: string }).code !== 'storage/object-not-found') throw error; }
+      if (!storage) return setMessage('File storage is unavailable. Refresh the page and try again.', true);
+      button.disabled = true;
+      let usageChecked = false;
+      try {
+        setMessage('Checking live and draft usage before delete…');
+        const references = await referencedBy(record);
+        usageChecked = true;
+        if (references.includes('cmsResume/published')) return setMessage('This is the published résumé. Publish a replacement before deleting this PDF.', true);
+        if (references.includes('cmsResume/draft')) return setMessage('This PDF is selected as the résumé draft. Select a different PDF before deleting it.', true);
+        if (references.length) return setMessage(`Remove this file from the following content before deleting it: ${references.join(', ')}.`, true);
+        if (!window.confirm(`Permanently delete ${record.fileName} and its stored variants?`)) return setMessage('Delete cancelled.');
+        for (const path of new Set([record.storagePath, record.originalStoragePath, record.thumbnailStoragePath].filter(Boolean))) {
+          try {
+            await deleteObject(ref(storage, path));
+          } catch (error) {
+            if ((error as { code?: string }).code !== 'storage/object-not-found') throw error;
+          }
+        }
+        const batch = writeBatch(services.db);
+        batch.delete(doc(services.db, 'cmsMedia', record.id));
+        const audit = auditPayload(services, 'media.delete', 'media', record.id, `Deleted ${record.fileName}`);
+        batch.set(doc(services.db, 'cmsAudit', audit.id), audit);
+        await batch.commit();
+        records = records.filter((item) => item.id !== record.id);
+        render();
+        setMessage(`${record.fileName} deleted.`);
+      } catch (error) {
+        console.error(error);
+        setMessage(usageChecked ? 'Deletion could not be completed. Try again to finish removing the file and its library entry.' : 'Usage could not be checked. Refresh the page and try again before deleting.', true);
+      } finally {
+        button.disabled = false;
       }
-      const batch = writeBatch(services.db); batch.delete(doc(services.db, 'cmsMedia', record.id));
-      const audit = auditPayload(services, 'media.delete', 'media', record.id, `Deleted ${record.fileName}`);
-      batch.set(doc(services.db, 'cmsAudit', audit.id), audit); await batch.commit();
-      setMessage(`${record.fileName} deleted.`);
-      await load();
     }
   });
   resumeManager.addEventListener('click', async (event) => {
