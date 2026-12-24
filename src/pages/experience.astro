@@ -12,13 +12,14 @@ const earlierRoleEffects = [
   { word: 'Developer', effect: 'decode', delay: -5.6, alt: 'D3V3L0P3R' },
 ] as const;
 const earlierHighlightEffects = [
-  { word: 'optimized', effect: 'wave', delay: -2.9 },
-  { word: 'Conducted', effect: 'scan', delay: -4.4 },
+  { word: 'Tableau', effect: 'wave', delay: -2.9 },
+  { word: 'centralised', effect: 'scan', delay: -4.4 },
   { word: 'Developed', effect: 'jitter', delay: -3.5 },
 ] as const;
 const toolkitEffects = [
   { word: 'JavaScript', effect: 'scan', delay: -1.3 },
   { word: 'Python', effect: 'decode', delay: -3.8, alt: 'PY7H0N' },
+  { word: 'PostgreSQL', effect: 'pulse', delay: -2.7 },
   { word: 'Tableau', effect: 'pulse', delay: -5.2 },
   { word: 'Linux', effect: 'flicker', delay: -2.6 },
   { word: 'AI Integration', effect: 'wave', delay: -4.5 },
@@ -56,9 +57,9 @@ const toolkitEffects = [
             {job.highlights.map((highlight, highlightIndex) => (
               <li data-cms-field={`experience.jobs.${jobIndex}.highlights.${highlightIndex}`}>
                 {jobIndex === 0 && highlightIndex === 0
-                  ? <AnimatedText text={highlight} word="patient-management" effect="scan" delay={-1.2} />
+                  ? <AnimatedText text={highlight} word="applications" effect="scan" delay={-1.2} />
                   : jobIndex === 0 && highlightIndex === 1
-                    ? <AnimatedText text={highlight} word="workforce-management" effect="wave" delay={-3.7} />
+                    ? <AnimatedText text={highlight} word="Capacitor" effect="wave" delay={-3.7} />
                     : jobIndex > 0 && highlightIndex === 0
                       ? <AnimatedText
                           text={highlight}
