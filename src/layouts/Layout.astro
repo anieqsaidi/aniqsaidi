@@ -5,6 +5,7 @@ import TerminalHeader from '../components/TerminalHeader.astro';
 import TerminalFooter from '../components/TerminalFooter.astro';
 import '../styles/after-hours.css';
 import '../styles/last-train.css';
+import '../styles/portfolio-mobile.css';
 import HackGate from '../components/HackGate.astro';
 import GoogleAnalytics from '../components/GoogleAnalytics.astro';
 import {
@@ -35,7 +36,7 @@ const socialImageUrl = new URL('/social/aniq-terminal-social.png', Astro.site);
     <GoogleAnalytics />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="description" id="site-meta-description" content={description} />
     {robots && <meta name="robots" content={robots} />}

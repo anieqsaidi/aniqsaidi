@@ -72,7 +72,15 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim()
   </Frame>
 </Layout>
 
-{turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+{turnstileSiteKey && (
+  <>
+    <script is:inline>
+      const cvWidget = document.querySelector('.cv-request__turnstile');
+      if (cvWidget && cvWidget.clientWidth < 300) cvWidget.dataset.size = 'compact';
+    </script>
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  </>
+)}
 
 <script>
   const root = document.querySelector<HTMLElement>('#cv-request');
@@ -208,6 +216,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim()
 
   .cv-request__privacy { margin: 0; color: var(--fg-dim); font-size: .7rem; line-height: 1.5; }
   .cv-request__turnstile { min-height: 65px; }
+  .cv-request__turnstile[data-size="compact"] { min-height: 140px; }
   .cv-request__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   .cv-request__submit {
